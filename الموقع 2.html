@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="appTitle">لوحة الحمل الذهني | Mental Load Dashboard</title>
+<meta name="description" content="أداة ذكية لتفريغ الذاكرة العقلية، تنظيم المهام، الوعود، والأفكار، مع أعلى معايير الخصوصية والأمان. A smart tool to offload your mental memory with full privacy.">
+
+<!-- Google AdSense Verification & Script -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6275565609658955"
+     crossorigin="anonymous"></script>
+
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --radius: 12px;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --border-strong: #475569;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-bg: #1e3a8a;
+    --success: #22c55e;
+    --success-bg: #052e16;
+    --warning: #f59e0b;
+    --warning-bg: #451a03;
+    --danger: #ef4444;
+    --danger-bg: #450a0a;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; transition: background 0.3s, color 0.3s; }
+
+  .app { max-width: 800px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  /* Top Bar */
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .logo { font-weight: 700; font-size: 18px; display: flex; align-items: center; gap: 8px; color: var(--accent); }
+  .controls-group { display: flex; gap: 8px; align-items: center; }
+  .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+  .icon-btn:hover { border-color: var(--border-strong); background: var(--accent-bg); }
+
+  /* Header */
+  header { margin-bottom: 24px; text-align: center; }
+  h1 { font-size: 26px; font-weight: 700; margin: 0 0 6px; }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+
+  /* Meter Card */
+  .meter-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .meter-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .meter-title { font-weight: 600; font-size: 15px; }
+  .meter-score { font-size: 28px; font-weight: 700; font-family: monospace; }
+  .meter-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; position: relative; }
+  .meter-fill { height: 100%; border-radius: 5px; transition: width 0.6s ease; }
+  .meter-fill.low { background: var(--success); }
+  .meter-fill.medium { background: var(--warning); }
+  .meter-fill.high { background: var(--danger); }
+  .meter-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--muted); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; margin-bottom: 20px; }
+  .tab { flex: 1; padding: 10px 12px; border-radius: 8px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .tab:hover { color: var(--text); background: var(--bg); }
+  .tab.active { background: var(--accent); color: white; }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Form */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .form-row { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .form-group { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { flex-basis: 100%; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  select, input[type="text"], input[type="date"], textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 14px; }
+  select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  textarea { min-height: 80px; resize: vertical; }
+  .btn { padding: 10px 20px; border-radius: 8px; border: none; background: var(--accent); color: white; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:hover { opacity: 0.9; }
+  .btn.secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+  .btn.secondary:hover { background: var(--bg); }
+  .btn.danger { background: var(--danger); color: white; }
+
+  /* Items List */
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .section-title { font-weight: 600; font-size: 16px; margin: 0; }
+  .items-list { list-style: none; margin: 0; padding: 0; }
+  .item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; background: var(--card); transition: border-color 0.2s; }
+  .item:hover { border-color: var(--border-strong); }
+  .item.completed { opacity: 0.5; }
+  .item.completed .item-title { text-decoration: line-through; }
+  .item-checkbox { width: 20px; height: 20px; border: 2px solid var(--border-strong); border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 3px; }
+  .item-checkbox.checked { background: var(--success); border-color: var(--success); color: white; }
+  .item-content { flex: 1; min-width: 0; }
+  .item-title { font-size: 14px; font-weight: 600; margin: 0 0 4px; word-break: break-word; }
+  .item-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }
+  .badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+  .badge-task { background: #dbeafe; color: #1e40af; }
+  [data-theme="dark"] .badge-task { background: #1e3a8a; color: #93c5fd; }
+  .badge-promise { background: #fef3c7; color: #92400e; }
+  [data-theme="dark"] .badge-promise { background: #78350f; color: #fde68a; }
+  .badge-idea { background: #dcfce7; color: #166534; }
+  [data-theme="dark"] .badge-idea { background: #064e3b; color: #86efac; }
+  .badge-worry { background: #fee2e2; color: #991b1b; }
+  [data-theme="dark"] .badge-worry { background: #7f1d1d; color: #fca5a5; }
+  .badge-waiting { background: #f1f5f9; color: #475569; }
+  [data-theme="dark"] .badge-waiting { background: #334155; color: #cbd5e1; }
+
+  .item-actions { display: flex; gap: 6px; }
+  .action-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 4px; }
+  .action-btn:hover { color: var(--text); background: var(--bg); }
+  .action-btn.danger:hover { color: var(--danger); background: var(--danger-bg); }
+
+  /* AdSense Area */
+  .adsense-container { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; text-align: center; margin: 24px 0; min-height: 90px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--muted); font-size: 12px; }
+  .adsense-container ins { display: block; width: 100%; }
+
+  /* Footer & Legal */
+  footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 12px; }
+  .footer-links { display: flex; justify-content: center; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+  .footer-links a { color: var(--accent); text-decoration: none; cursor: pointer; }
+  .footer-links a:hover { text-decoration: underline; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
+  .close-modal { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+  .modal-body { font-size: 14px; line-height: 1.7; color: var(--text); }
+  .modal-body h3 { font-size: 15px; margin-top: 16px; margin-bottom: 6px; }
+
+  /* Cookie Banner */
+  .cookie-banner { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); padding: 16px 20px; z-index: 999; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: 0 -4px 12px rgba(0,0,0,0.05); flex-wrap: wrap; }
+  .cookie-banner p { margin: 0; font-size: 13px; color: var(--text); max-width: 600px; }
+  .cookie-btns { display: flex; gap: 8px; }
+
+  .empty-state { text-align: center; padding: 40px; color: var(--muted); }
+  .empty-state p { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Navigation -->
+  <div class="top-bar">
+    <div class="logo">
+      <span>🧠</span> <span data-i18n="logoText">لوحة الحمل الذهني</span>
+    </div>
+    <div class="controls-group">
+      <button class="icon-btn" id="langToggle" title="Change Language / تغيير اللغة">🌐 <span id="langLabel">English</span></button>
+      <button class="icon-btn" id="themeToggle" title="Toggle Theme">🌙 <span data-i18n="themeLabel">الوضع</span></button>
+    </div>
+  </div>
+
+  <header>
+    <h1 data-i18n="mainTitle">تفريغ الذاكرة والحمل الذهني</h1>
+    <p class="subtitle" data-i18n="mainSubtitle">لا تدع أفكارك ومهامك تزدحم في رأسك. أفرغها هنا بأمان تام.</p>
+  </header>
+
+  <!-- Mental Load Meter -->
+  <div class="meter-card">
+    <div class="meter-header">
+      <span class="meter-title" data-i18n="meterTitle">مستوى الحمل الذهني الحالي</span>
+      <span class="meter-score low" id="meterScore">0%</span>
+    </div>
+    <div class="meter-bar">
+      <div class="meter-fill low" id="meterFill" style="width: 0%"></div>
+    </div>
+    <div class="meter-labels">
+      <span data-i18n="meterLow">عقل صافٍ ومتسع</span>
+      <span data-i18n="meterHigh">امتلاء — تحتاج تفريغ</span>
+    </div>
+  </div>
+
+  <!-- AdSense Banner Unit -->
+  <div class="adsense-container">
+    <script>
+      // Automatically push ad unit when loaded
+      window.adsbygoogle = window.adsbygoogle || [];
+    </script>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-6275565609658955"
+         data-ad-slot="auto"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="capture" data-i18n="tabCapture">التقاط فكرة / مهمة</button>
+    <button class="tab" data-tab="active" data-i18n="tabActive">الحلقات النشطة (<span id="activeCount">0</span>)</button>
+    <button class="tab" data-tab="archive" data-i18n="tabArchive">المؤرشفة</button>
+  </div>
+
+  <!-- Capture Panel -->
+  <div class="panel active" id="panel-capture">
+    <div class="card">
+      <form id="captureForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="itemType" data-i18n="labelType">نوع الفكرة / البند</label>
+            <select id="itemType" required>
+              <option value="task" data-i18n="typeTask">مهمة (فعل مطلوب)</option>
+              <option value="promise" data-i18n="typePromise">وعد أو التزام لآخرين</option>
+              <option value="idea" data-i18n="typeIdea">فكرة إبداعية / مشروع</option>
+              <option value="worry" data-i18n="typeWorry">قلق أو هلع ذهني</option>
+              <option value="waiting" data-i18n="typeWaiting">بانتظار رد / حدث</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="itemEnergy" data-i18n="labelEnergy">الطاقة والوقت المطلوبة</label>
+            <select id="itemEnergy" required>
+              <option value="low" data-i18n="energyLow">منخفضة (5-15 دقيقة)</option>
+              <option value="medium" selected data-i18n="energyMed">متوسطة (15-45 دقيقة)</option>
+              <option value="high" data-i18n="energyHigh">عالية (أكثر من 45 دقيقة)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full">
+            <label for="itemTitle" data-i18n="labelTitle">ما الذي يدور في ذهنك؟</label>
+            <input type="text" id="itemTitle" required placeholder="مثال: الرد على بريد المدير، شراء مستلزمات المنزل..." maxlength="200">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="itemDue" data-i18n="labelDue">تاريخ الاستحقاق (اختياري)</label>
+            <input type="date" id="itemDue">
+          </div>
+          <div class="form-group">
+            <label for="itemContext" data-i18n="labelContext">السياق / المكان (اختياري)</label>
+            <input type="text" id="itemContext" placeholder="المكتب، البيت، الهاتف..." maxlength="50">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full">
+            <label for="itemNotes" data-i18n="labelNotes">ملاحظات إضافية (اختياري)</label>
+            <textarea id="itemNotes" placeholder="تفاصيل الخطوات القادمة أو الروابط المرتبطة..." maxlength="500"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn" data-i18n="btnSave">حفظ وتفريغ العقل</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Active Panel -->
+  <div class="panel" id="panel-active">
+    <div class="card" style="padding: 16px;">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="activeTitle">المهام والحلقات المفتوحة</h2>
+        <button class="btn secondary" id="clearCompletedBtn" style="padding: 6px 12px; font-size: 12px;" data-i18n="btnClearCompleted">حذف المكتملة</button>
+      </div>
+      <ul class="items-list" id="activeList"></ul>
+      <div class="empty-state" id="activeEmpty" style="display: none;">
+        <p data-i18n="emptyActive">لا توجد حلقات مفتوحة حالياً</p>
+        <small data-i18n="emptyActiveSub">عقلك صافٍ! انتقل لتبويب التقاط لإضافة بند جديد.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive Panel -->
+  <div class="panel" id="panel-archive">
+    <div class="card" style="padding: 16px;">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="archiveTitle">الأرشيف والسجل</h2>
+      </div>
+      <ul class="items-list" id="archiveList"></ul>
+      <div class="empty-state" id="archiveEmpty" style="display: none;">
+        <p data-i18n="emptyArchive">لا توجد عناصر مؤرشفة بعد</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer & Legal -->
+  <footer>
+    <p data-i18n="footerSecure">🔒 الخصوصية والأمان: جميع البيانات مخزنة محلياً في جهازك (localStorage) ولا يتم إرسال أي معلومة شخصية لأي خادم خارجي.</p>
+    <div class="footer-links">
+      <a id="linkPrivacy" data-i18n="footerPrivacy">سياسة الخصوصية</a>
+      <a id="linkTerms" data-i18n="footerTerms">شروط الاستخدام</a>
+      <a id="linkContact" data-i18n="footerContact">اتصل بنا</a>
+    </div>
+  </footer>
+</div>
+
+<!-- Cookie Consent Banner -->
+<div class="cookie-banner" id="cookieBanner" style="display: none;">
+  <p data-i18n="cookieText">نحن نستخدم ملفات تعريف الارتباط (Cookies) لتحسين تجربة الاستخدام، تخصيص المحتوى، وعرض الإعلانات عبر Google AdSense وفقاً لسياسات جوجل.</p>
+  <div class="cookie-btns">
+    <button class="btn secondary" id="cookieReject" style="padding: 6px 12px; font-size: 12px;" data-i18n="cookieReject">رفض</button>
+    <button class="btn" id="cookieAccept" style="padding: 6px 12px; font-size: 12px;" data-i18n="cookieAccept">موافق</button>
+  </div>
+</div>
+
+<!-- Legal Modals -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">العنوان</h2>
+      <button class="close-modal" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- Content populated dynamically -->
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= TRANSLATIONS ================= */
+const translations = {
+  ar: {
+    appTitle: "لوحة الحمل الذهني | تفريغ العقل الآمن",
+    logoText: "لوحة الحمل الذهني",
+    themeLabel: "الوضع",
+    mainTitle: "تفريغ الذاكرة والحمل الذهني",
+    mainSubtitle: "لا تدع أفكارك ومهامك تزدحم في رأسك. أفرغها هنا بأمان تام وبخصوصية مطلقة.",
+    meterTitle: "مستوى الحمل الذهني الحالي",
+    meterLow: "عقل صافٍ ومتسع",
+    meterHigh: "امتلاء — تحتاج تفريغ",
+    tabCapture: "التقاط فكرة / مهمة",
+    tabActive: "الحلقات النشطة",
+    tabArchive: "المؤرشفة",
+    labelType: "نوع الفكرة / البند",
+    typeTask: "مهمة (فعل مطلوب)",
+    typePromise: "وعد أو التزام لآخرين",
+    typeIdea: "فكرة إبداعية / مشروع",
+    typeWorry: "قلق أو هلع ذهني",
+    typeWaiting: "بانتظار رد / حدث",
+    labelEnergy: "الطاقة والوقت المطلوبة",
+    energyLow: "منخفضة (5-15 دقيقة)",
+    energyMed: "متوسطة (15-45 دقيقة)",
+    energyHigh: "عالية (أكثر من 45 دقيقة)",
+    labelTitle: "ما الذي يدور في ذهنك؟",
+    labelDue: "تاريخ الاستحقاق (اختياري)",
+    labelContext: "السياق / المكان (اختياري)",
+    labelNotes: "ملاحظات إضافية (اختياري)",
+    btnSave: "حفظ وتفريغ العقل",
+    activeTitle: "المهام والحلقات المفتوحة",
+    btnClearCompleted: "حذف المكتملة",
+    emptyActive: "لا توجد حلقات مفتوحة حالياً",
+    emptyActiveSub: "عقلك صافٍ! انتقل لتبويب التقاط لإضافة بند جديد.",
+    archiveTitle: "الأرشيف والسجل",
+    emptyArchive: "لا توجد عناصر مؤرشفة بعد",
+    footerSecure: "🔒 الخصوصية والأمان: جميع البيانات مخزنة محلياً في جهازك (localStorage) ولا يتم إرسال أي معلومة شخصية لأي خادم خارجي.",
+    footerPrivacy: "سياسة الخصوصية",
+    footerTerms: "شروط الاستخدام",
+    footerContact: "اتصل بنا",
+    cookieText: "نحن نستخدم ملفات تعريف الارتباط (Cookies) لتحسين تجربة الاستخدام، تخصيص المحتوى، وعرض الإعلانات عبر Google AdSense وفقاً لسياسات جوجل.",
+    cookieAccept: "موافق",
+    cookieReject: "رفض",
+    typeLabels: { task: 'مهمة', promise: 'وعد', idea: 'فكرة', worry: 'قلق', waiting: 'بانتظار' },
+    energyLabels: { low: 'طاقة منخفضة', medium: 'طاقة متوسطة', high: 'طاقة عالية' }
+  },
+  en: {
+    appTitle: "Mental Load Dashboard | Secure Mind Offloading",
+    logoText: "Mental Load",
+    themeLabel: "Theme",
+    mainTitle: "Mental Load & Memory Offloading",
+    mainSubtitle: "Don't let thoughts and tasks crowd your head. Offload them here with absolute privacy.",
+    meterTitle: "Current Mental Load Level",
+    meterLow: "Clear & Spacious",
+    meterHigh: "Full — Offload Needed",
+    tabCapture: "Capture Idea/Task",
+    tabActive: "Active Loops",
+    tabArchive: "Archive",
+    labelType: "Type of Item",
+    typeTask: "Task (Action required)",
+    typePromise: "Promise / Commitment",
+    typeIdea: "Creative Idea / Project",
+    typeWorry: "Worry / Mental Stress",
+    typeWaiting: "Waiting for reply / event",
+    labelEnergy: "Required Energy & Time",
+    energyLow: "Low (5-15 mins)",
+    energyMed: "Medium (15-45 mins)",
+    energyHigh: "High (45+ mins)",
+    labelTitle: "What's on your mind?",
+    labelDue: "Due Date (Optional)",
+    labelContext: "Context / Location (Optional)",
+    labelNotes: "Additional Notes (Optional)",
+    btnSave: "Save & Offload Mind",
+    activeTitle: "Open Loops & Tasks",
+    btnClearCompleted: "Clear Completed",
+    emptyActive: "No open loops currently",
+    emptyActiveSub: "Your mind is clear! Head to Capture to add a new item.",
+    archiveTitle: "Archive & History",
+    emptyArchive: "No archived items yet",
+    footerSecure: "🔒 Privacy & Security: All data is stored locally on your device (localStorage) and no personal info is sent to any external server.",
+    footerPrivacy: "Privacy Policy",
+    footerTerms: "Terms of Service",
+    footerContact: "Contact Us",
+    cookieText: "We use cookies to enhance user experience, personalize ads via Google AdSense, and analyze traffic in compliance with Google policies.",
+    cookieAccept: "Accept",
+    cookieReject: "Reject",
+    typeLabels: { task: 'Task', promise: 'Promise', idea: 'Idea', worry: 'Worry', waiting: 'Waiting' },
+    energyLabels: { low: 'Low Energy', medium: 'Med Energy', high: 'High Energy' }
+  }
+};
+
+let currentLang = localStorage.getItem('mentalLoad_lang') || 'ar';
+let currentTheme = localStorage.getItem('mentalLoad_theme') || 'light';
+
+function setLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('mentalLoad_lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('#langLabel').textContent = lang === 'ar' ? 'English' : 'العربية';
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[lang][key]) {
+      el.textContent = translations[lang][key];
+    }
+  });
+  renderAll();
+}
+
+function setTheme(theme) {
+  currentTheme = theme;
+  localStorage.setItem('mentalLoad_theme', theme);
+  document.documentElement.setAttribute('data-theme', theme);
+}
+
+// --- App State ---
+const STORAGE_KEY = 'mentalLoad_data_v2';
+let items = [];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    items = raw ? JSON.parse(raw) : [];
+  } catch(e) { items = []; }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+// --- Core Logic ---
+function calculateLoad() {
+  const active = items.filter(i => !i.completed);
+  if (active.length === 0) return 0;
+  let load = 0;
+  active.forEach(it => {
+    let w = 1.0;
+    if (it.type === 'worry') w = 1.5;
+    if (it.type === 'promise') w = 1.2;
+    if (it.energy === 'high') w *= 1.5;
+    load += w;
+  });
+  return Math.min(100, Math.round(load / 0.12));
+}
+
+function updateMeter() {
+  const score = calculateLoad();
+  const meterScore = $('#meterScore');
+  const meterFill = $('#meterFill');
+  meterScore.textContent = score + '%';
+  meterFill.style.width = score + '%';
+
+  meterFill.className = 'meter-fill ' + (score < 35 ? 'low' : score < 70 ? 'medium' : 'high');
+  meterScore.className = 'meter-score ' + (score < 35 ? 'low' : score < 70 ? 'medium' : 'high');
+}
+
+function renderItems() {
+  const activeList = $('#activeList');
+  const archiveList = $('#archiveList');
+  const activeCount = $('#activeCount');
+
+  const active = items.filter(i => !i.completed);
+  const archived = items.filter(i => i.completed);
+
+  activeCount.textContent = active.length;
+
+  activeList.innerHTML = '';
+  archiveList.innerHTML = '';
+
+  if (active.length === 0) {
+    $('#activeEmpty').style.display = 'block';
+  } else {
+    $('#activeEmpty').style.display = 'none';
+    active.forEach(item => activeList.appendChild(createItemElement(item)));
+  }
+
+  if (archived.length === 0) {
+    $('#archiveEmpty').style.display = 'block';
+  } else {
+    $('#archiveEmpty').style.display = 'none';
+    archived.forEach(item => archiveList.appendChild(createItemElement(item)));
+  }
+
+  updateMeter();
+}
+
+function createItemElement(item) {
+  const li = document.createElement('li');
+  li.className = 'item' + (item.completed ? ' completed' : '');
+
+  const t = translations[currentLang];
+  const typeLabel = t.typeLabels[item.type] || item.type;
+  const energyLabel = t.energyLabels[item.energy] || '';
+
+  li.innerHTML = `
+    <div class="item-checkbox ${item.completed ? 'checked' : ''}" data-id="${item.id}" role="checkbox" aria-checked="${item.completed}">
+      ${item.completed ? '✓' : ''}
+    </div>
+    <div class="item-content">
+      <p class="item-title">${escapeHtml(item.title)}</p>
+      <div class="item-meta">
+        <span class="badge badge-${item.type}">${typeLabel}</span>
+        ${item.due ? `<span>📅 ${item.due}</span>` : ''}
+        ${item.context ? `<span>📍 ${escapeHtml(item.context)}</span>` : ''}
+        <span>⚡ ${energyLabel}</span>
+      </div>
+      ${item.notes ? `<p style="font-size:12px; margin:6px 0 0; color:var(--muted);">${escapeHtml(item.notes)}</p>` : ''}
+    </div>
+    <div class="item-actions">
+      <button class="action-btn danger" data-delete="${item.id}" title="Delete">🗑️</button>
+    </div>
+  `;
+
+  li.querySelector('.item-checkbox').addEventListener('click', () => {
+    item.completed = !item.completed;
+    saveData();
+    renderItems();
+  });
+
+  li.querySelector('[data-delete]').addEventListener('click', () => {
+    items = items.filter(i => i.id !== item.id);
+    saveData();
+    renderItems();
+  });
+
+  return li;
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderAll() {
+  renderItems();
+}
+
+// --- Event Listeners ---
+$('#captureForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('#itemTitle').value.trim();
+  if (!title) return;
+
+  const newItem = {
+    id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+    type: $('#itemType').value,
+    energy: $('#itemEnergy').value,
+    title,
+    due: $('#itemDue').value || null,
+    context: $('#itemContext').value.trim() || null,
+    notes: $('#itemNotes').value.trim() || null,
+    completed: false,
+    createdAt: new Date().toISOString()
+  };
+
+  items.unshift(newItem);
+  saveData();
+  $('#captureForm').reset();
+  switchTab('active');
+  renderItems();
+});
+
+// Tabs
+$$('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    $$('.tab').forEach(t => t.classList.remove('active'));
+    $$('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    $('#panel-' + tab.getAttribute('data-tab')).classList.add('active');
+  });
+});
+
+function switchTab(name) {
+  $$('.tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-tab') === name));
+  $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+}
+
+$('#clearCompletedBtn').addEventListener('click', () => {
+  if (confirm(currentLang === 'ar' ? 'حذف جميع العناصر المكتملة؟' : 'Delete all completed items?')) {
+    items = items.filter(i => !i.completed);
+    saveData();
+    renderItems();
+  }
+});
+
+$('#langToggle').addEventListener('click', () => {
+  setLanguage(currentLang === 'ar' ? 'en' : 'ar');
+});
+
+$('#themeToggle').addEventListener('click', () => {
+  setTheme(currentTheme === 'light' ? 'dark' : 'light');
+});
+
+// --- Legal & Cookie Modals ---
+const privacyContent = {
+  ar: `<h3>1. مقدمة</h3><p>نحن في لوحة الحمل الذهني نولي خصوصيتك أهمية قصوى. تم تصميم هذه الأداة للعمل بشكل كامل داخل متصفحك (Client-side) لضمان الأمان التام.</p>
+       <h3>2. البيانات المخزنة</h3><p>جميع المهام والأفكار التي تدخلها تُحفظ حصرياً في التخزين المحلي لجهازك (localStorage). لا يتم إرسال أي بيانات شخصية أو مدخلات إلى أي خادم خارجي.</p>
+       <h3>3. إعلانات جوجل AdSense وملفات الارتباط</h3><p>نستخدم شبكة Google AdSense لعرض الإعلانات. قد تستخدم جوجل ملفات تعريف الارتباط (Cookies) لعرض إعلانات بناءً على زياراتك السابقة لهذه السحابة أو مواقع أخرى. يمكنك إدارة خيارات الإعلانات من خلال إعدادات حساب جوجل الخاص بك.</p>`,
+  en: `<h3>1. Introduction</h3><p>At Mental Load Dashboard, your privacy is our top priority. This tool is designed to run entirely client-side in your browser for absolute security.</p>
+       <h3>2. Stored Data</h3><p>All tasks and thoughts you enter are stored exclusively in your browser's local storage (localStorage). No personal data or inputs are transmitted to any external server.</p>
+       <h3>3. Google AdSense & Cookies</h3><p>We use Google AdSense to serve ads. Google may use cookies to serve ads based on your prior visits. You can manage your ad personalization in your Google Account settings.</p>`
+};
+
+const termsContent = {
+  ar: `<h3>1. قبول الشروط</h3><p>باستخدامك لهذه الأداة، فإنك توافق على الالتزام بهذه الشروط وبسياسة الخصوصية.</p>
+       <h3>2. استخدام الأداة</h3><p>الأداة مخصصة للاستخدام الشخصي لتنظيم الأفكار وتفريغ الحمل الذهني. نحن لا نتحمل أي مسؤولية عن فقدان البيانات نتيجة مسح متصفحك للذاكرة المحلية.</p>
+       <h3>3. إخلاء المسؤولية</h3><p>تُقدم الأداة "كما هي" دون أي ضمانات صريحة أو ضمنية.</p>`,
+  en: `<h3>1. Acceptance</h3><p>By using this tool, you agree to these terms and our privacy policy.</p>
+       <h3>2. Use of Tool</h3><p>The tool is intended for personal use to organize thoughts and offload mental load. We are not liable for data loss due to browser cache clearing.</p>
+       <h3>3. Disclaimer</h3><p>The tool is provided "as is" without warranties of any kind.</p>`
+};
+
+const contactContent = {
+  ar: `<h3>تواصل معنا</h3><p>لأي استفسارات أو مقترحات حول سياسة الخصوصية أو الأداة، يمكنك التواصل معنا عبر البريد الإلكتروني: <strong>support@mentalload-dashboard.com</strong></p>`,
+  en: `<h3>Contact Us</h3><p>For any inquiries or feedback regarding privacy or the tool, contact us at: <strong>support@mentalload-dashboard.com</strong></p>`
+};
+
+function showModal(title, html) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = html;
+  $('#modalOverlay').classList.add('show');
+}
+
+$('#modalClose').addEventListener('click', () => $('#modalOverlay').classList.remove('show'));
+$('#modalOverlay').addEventListener('click', e => { if (e.target === $('#modalOverlay')) $('#modalOverlay').classList.remove('show'); });
+
+$('#linkPrivacy').addEventListener('click', () => showModal(currentLang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy', privacyContent[currentLang]));
+$('#linkTerms').addEventListener('click', () => showModal(currentLang === 'ar' ? 'شروط الاستخدام' : 'Terms of Service', termsContent[currentLang]));
+$('#linkContact').addEventListener('click', () => showModal(currentLang === 'ar' ? 'اتصل بنا' : 'Contact Us', contactContent[currentLang]));
+
+// Cookie Consent
+const cookieConsent = localStorage.getItem('mentalLoad_cookie');
+if (!cookieConsent) {
+  $('#cookieBanner').style.display = 'flex';
+}
+
+$('#cookieAccept').addEventListener('click', () => {
+  localStorage.setItem('mentalLoad_cookie', 'accepted');
+  $('#cookieBanner').style.display = 'none';
+});
+
+$('#cookieReject').addEventListener('click', () => {
+  localStorage.setItem('mentalLoad_cookie', 'rejected');
+  $('#cookieBanner').style.display = 'none';
+});
+
+// Init
+setLanguage(currentLang);
+setTheme(currentTheme);
+loadData();
+renderAll();
+</script>
+</body>
+</html>
